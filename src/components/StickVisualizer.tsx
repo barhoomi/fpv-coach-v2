@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import type { GamepadState } from '../hooks/useGamepad';
-import { getNormalizedInput, applyRates } from '../utils/mapping';
 import type { ControllerMapping } from '../utils/mapping';
 
 interface StickVisualizerProps {

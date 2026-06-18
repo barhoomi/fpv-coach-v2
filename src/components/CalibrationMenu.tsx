@@ -14,17 +14,17 @@ const CalibrationMenu: React.FC<CalibrationMenuProps> = ({
   axisCount,
   lastMovedAxis,
 }) => {
-  const channels: (keyof ControllerMapping)[] = ['throttle', 'yaw', 'pitch', 'roll'];
-  const [listeningChannel, setListeningChannel] = useState<keyof ControllerMapping | null>(null);
+  const channels: ('throttle' | 'yaw' | 'pitch' | 'roll')[] = ['throttle', 'yaw', 'pitch', 'roll'];
+  const [listeningChannel, setListeningChannel] = useState<'throttle' | 'yaw' | 'pitch' | 'roll' | null>(null);
 
-  const handleAxisChange = (channel: keyof ControllerMapping, index: number) => {
+  const handleAxisChange = (channel: 'throttle' | 'yaw' | 'pitch' | 'roll', index: number) => {
     onMappingChange({
       ...mapping,
       [channel]: { ...mapping[channel], axisIndex: index },
     });
   };
 
-  const handleInvertChange = (channel: keyof ControllerMapping, invert: boolean) => {
+  const handleInvertChange = (channel: 'throttle' | 'yaw' | 'pitch' | 'roll', invert: boolean) => {
     onMappingChange({
       ...mapping,
       [channel]: { ...mapping[channel], invert },
