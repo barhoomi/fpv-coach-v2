@@ -2,7 +2,7 @@ import { useRef, useEffect, useState } from 'react';
 
 interface ThrottleCanvasProps {
   yPos: number;
-  pipes: Array<{ x: number; topHeight: number; passed: boolean }>;
+  pipes: Array<{ x: number; topHeight: number; passed: boolean; gapSize?: number }>;
   score: number;
   gameState: string;
   countdownValue: number | null;
@@ -43,7 +43,7 @@ const ThrottleCanvas = ({
     if (!ctx) return;
 
     const { width, height } = dimensions;
-    const GAP_SIZE = 100;
+    const GAP_SIZE = 140;
     const PIPE_WIDTH = 60;
     const BIRD_X = 100;
     
@@ -51,9 +51,9 @@ const ThrottleCanvas = ({
     const dy = yPos - lastYRef.current;
     lastYRef.current = yPos;
     
-    // Base forward pitch (clockwise ~15 degrees) + dynamic tilt from falling/rising
-    const basePitch = 0.25; 
-    const dynamicTilt = Math.max(-0.3, Math.min(0.3, dy * 0.04));
+    // Base forward pitch (clockwise tilt) increases with throttle input to simulate FPV flight nose-down
+    const basePitch = 0.1 + throttleInput * 0.35; 
+    const dynamicTilt = Math.max(-0.25, Math.min(0.25, dy * 0.04));
     const tilt = basePitch + dynamicTilt;
 
     // --- DRAW BACKGROUND ---
@@ -71,13 +71,15 @@ const ThrottleCanvas = ({
         ctx.strokeStyle = '#543847'; // Dark outline
         ctx.lineWidth = 3;
 
+        const gap = pipe.gapSize ?? GAP_SIZE;
+
         // Top Pipe
         ctx.fillRect(pipe.x, 0, PIPE_WIDTH, pipe.topHeight);
         ctx.strokeRect(pipe.x, -5, PIPE_WIDTH, pipe.topHeight + 5);
 
         // Bottom Pipe
-        ctx.fillRect(pipe.x, pipe.topHeight + GAP_SIZE, PIPE_WIDTH, height - (pipe.topHeight + GAP_SIZE));
-        ctx.strokeRect(pipe.x, pipe.topHeight + GAP_SIZE, PIPE_WIDTH, height - (pipe.topHeight + GAP_SIZE) + 5);
+        ctx.fillRect(pipe.x, pipe.topHeight + gap, PIPE_WIDTH, height - (pipe.topHeight + gap));
+        ctx.strokeRect(pipe.x, pipe.topHeight + gap, PIPE_WIDTH, height - (pipe.topHeight + gap) + 5);
         
         // Pipe Lips
         const lipHeight = 25;
@@ -88,8 +90,8 @@ const ThrottleCanvas = ({
         ctx.strokeRect(pipe.x - lipWidth/2, pipe.topHeight - lipHeight, PIPE_WIDTH + lipWidth, lipHeight);
         
         // Bottom lip
-        ctx.fillRect(pipe.x - lipWidth/2, pipe.topHeight + GAP_SIZE, PIPE_WIDTH + lipWidth, lipHeight);
-        ctx.strokeRect(pipe.x - lipWidth/2, pipe.topHeight + GAP_SIZE, PIPE_WIDTH + lipWidth, lipHeight);
+        ctx.fillRect(pipe.x - lipWidth/2, pipe.topHeight + gap, PIPE_WIDTH + lipWidth, lipHeight);
+        ctx.strokeRect(pipe.x - lipWidth/2, pipe.topHeight + gap, PIPE_WIDTH + lipWidth, lipHeight);
     });
 
     // --- DRAW DRONE (FLAT SIDE VIEW) ---

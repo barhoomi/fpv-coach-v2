@@ -79,9 +79,9 @@ const StickVisualizer = ({ gamepad, mapping }: StickVisualizerProps) => {
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        // Stick position lines
+        // Stick position lines (canvas Y increases downwards, so subtract ny to move UP)
         const stickX = center.x + nx * halfSize;
-        const stickY = center.y + ny * halfSize;
+        const stickY = center.y - ny * halfSize;
 
         ctx.beginPath();
         ctx.setLineDash([5, 5]);

@@ -3,13 +3,15 @@ import { useGamepad } from './hooks/useGamepad';
 import SettingsView from './components/SettingsView';
 import SeesawGame from './components/SeesawGame';
 import ThrottleGame from './components/ThrottleGame';
+import VectorGame from './components/VectorGame';
+import MazeGame from './components/MazeGame';
 import { DEFAULT_MAPPING } from './utils/mapping';
 import type { ControllerMapping } from './utils/mapping';
 import './App.css';
 
 const STORAGE_KEY = 'fpv-coach-v2-mapping';
 const HIGHSCORE_KEY = 'fpv-coach-v2-highscore';
-type View = 'settings' | 'seesaw' | 'throttle';
+type View = 'settings' | 'seesaw' | 'throttle' | 'vector' | 'maze';
 
 function App() {
   const gamepad = useGamepad();
@@ -75,6 +77,18 @@ function App() {
             >
               THROTTLE GAME
             </button>
+            <button 
+              className={`nav-btn ${currentView === 'vector' ? 'active' : ''}`}
+              onClick={() => setCurrentView('vector')}
+            >
+              VECTOR GAME
+            </button>
+            <button 
+              className={`nav-btn ${currentView === 'maze' ? 'active' : ''}`}
+              onClick={() => setCurrentView('maze')}
+            >
+              PITCH/ROLL MAZE
+            </button>
           </nav>
         </div>
         <div className="status-bar">
@@ -108,6 +122,18 @@ function App() {
             mapping={mapping}
           />
         )}
+        {currentView === 'vector' && (
+          <VectorGame
+            gamepad={gamepad}
+            mapping={mapping}
+          />
+        )}
+        {currentView === 'maze' && (
+          <MazeGame
+            gamepad={gamepad}
+            mapping={mapping}
+          />
+        )}
       </main>
 
       <footer>
@@ -116,7 +142,11 @@ function App() {
             ? "Configure your channels and RC rates. Settings are saved automatically." 
             : currentView === 'seesaw'
             ? "Yaw: Level the horizon! Points are tiered based on accuracy. High Score: " + highScore
-            : "Throttle: Fly between the pipes! Control altitude with your throttle stick."}
+            : currentView === 'throttle'
+            ? "Throttle: Fly between the pipes! Control altitude with your throttle stick."
+            : currentView === 'vector'
+            ? "Vector: Control tilt (pitch) and thrust (throttle) concurrently to fly forward and stay aloft!"
+            : "Maze: Control board tilt using pitch and roll stick axes to roll the ball to the exit portal!"}
         </p>
       </footer>
     </div>

@@ -17,13 +17,16 @@ export interface ThrottleSession {
 
 const ThrottleGame = ({ gamepad, mapping }: ThrottleGameProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [screenWidth, setScreenWidth] = useState(800);
+  const [dimensions, setDimensions] = useState({ width: 800, height: 500 });
   const input = getNormalizedInput(gamepad.axes, mapping);
 
   useEffect(() => {
     const updateSize = () => {
       if (containerRef.current) {
-        setScreenWidth(containerRef.current.clientWidth);
+        setDimensions({
+          width: containerRef.current.clientWidth,
+          height: containerRef.current.clientHeight,
+        });
       }
     };
     updateSize();
@@ -40,7 +43,8 @@ const ThrottleGame = ({ gamepad, mapping }: ThrottleGameProps) => {
     startGame,
   } = useThrottleLogic({
     throttleInput: input.throttle,
-    screenWidth: screenWidth,
+    screenWidth: dimensions.width,
+    screenHeight: dimensions.height,
   });
 
   const [history, setHistory] = useState<ThrottleSession[]>(() => {
